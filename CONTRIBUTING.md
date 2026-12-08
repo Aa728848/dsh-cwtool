@@ -31,7 +31,7 @@ It validates real semantic calls, targeting weights, default read-only behavior,
 
 Install development builds through DSH's bundle installer. Do not edit a profile's manifest or patch manually. Rebuild the Client artifact before refreshing the existing Web GUI. UI acceptance needs Before and After captures under the same profile, scenario, viewport and theme; After-only evidence is insufficient.
 
-For the active-first change, automated evidence includes 60 DSH tests, 177 upstream contract tests, the native HTTP server/protocol tests, VS Code compile/typecheck, both .NET builds with zero warnings/errors, and 19 F# capability checks. The full VS Code unit run has 2762 passes and one pre-existing user-rules failure (`shader_files`: actual 50, fixture 49). Static linked-checkout installation and `--dump-config` are verified, but real profile UI activation, saving, and Before/After visual acceptance have not been performed; do not claim that they passed. Direct tarball installation was also attempted but could not resolve the unpublished `cwtools-node` registry dependency (404); the acceptance profile remained on its original local links.
+When releasing a new version after publishing updated `cwtools-shared` and `cwtools-node` packages, update the exact dependency pins in `package.json`, add the new versions to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, run `pnpm run build` and `pnpm test`, verify `pnpm publish --dry-run`, then publish and push the matching `v<version>` tag. Always report which checks actually ran; do not claim live profile UI or visual acceptance unless performed.
 
 ### Agent Notes
 
@@ -66,7 +66,7 @@ node tests/integration/cwtools-live.mjs
 
 开发构建必须通过 DSH 的组合包安装器安装，不要手改 profile 清单或 patch。刷新既有 Web GUI 前先重建 Client 产物。UI 验收必须在相同 profile、场景、视口和主题下提供 Before/After 截图，只有 After 不能通过验收。
 
-本次 active-first 改动的自动证据包括 60 项 DSH 测试、177 项上游契约测试、原生 HTTP 服务/协议测试、VS Code 编译/类型检查、两个 .NET 构建均为 0 警告 0 错误，以及 19 项 F# 能力检查。VS Code 全量单测为 2762 项通过、1 项用户既有 rules 失败（`shader_files` 实际 50、fixture 49）。静态本地链接安装与 `--dump-config` 已验证，但真实 profile 中的 UI 激活、保存和 Before/After 视觉验收尚未执行，不能声称这些项目已通过。直接安装 tarball 也已尝试，但包管理器无法解析尚未发布的 `cwtools-node` registry 依赖（404）；验收 profile 保持原有本地链接。
+在发布新版 `cwtools-shared` 与 `cwtools-node` 后同步发版时，需更新 `package.json` 中的精确依赖版本、在 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 登记新版本，运行 `pnpm run build` 与 `pnpm test` 并用 `pnpm publish --dry-run` 预检，随后发布到 npm 并推送对应 `v<version>` 标签。每次提交仅如实报告实际跑过的检查，未执行的真实 profile UI 或视觉验收不得宣称通过。
 
 ### Agent Notes
 

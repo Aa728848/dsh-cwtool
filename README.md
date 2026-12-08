@@ -28,7 +28,7 @@ Nothing is filtered by a compiled tool list: a tool is hidden only when the shar
 
 - DSH `>=0.2.2-rc.1 <0.3.0`.
 - A matching external CWTools server built with capability protocol 1. Older servers are rejected with `backend_incompatible` instead of silently producing partial results.
-- `cwtools-shared` 0.6.0 and `cwtools-node` 0.4.0. Development installations can link those checkouts; published installations should install them before this bundle.
+- Matching `cwtools-shared` and `cwtools-node` versions pinned in `package.json`. Development installations can link those checkouts via `pnpm-workspace.yaml`; published installations should install the matching registry versions before this bundle.
 
 The bundle does not ship a backend. Empty `backend.serverPath` auto-discovers a standalone CWTools installation or development build. Empty `backend.activeManifestPath` auto-discovers the active-host manifest. An empty `backend.gamePath` is discovered from the local Steam libraries; empty rules and cache paths try the installed extension first, then the workspace's rule checkout, then the server default.
 
@@ -83,7 +83,7 @@ See `ARCHITECTURE.md` for data flow and `CONTRIBUTING.md` for verification.
 
 - DSH `>=0.2.2-rc.1 <0.3.0`。
 - 带能力协议 1 的匹配外置 CWTools 服务端。旧服务端会返回 `backend_incompatible`，不会静默产生不完整的语义结果。
-- `cwtools-shared` 0.3.0 与 `cwtools-node` 0.2.0。开发安装可链接这些 checkout；发布安装应先安装这两个包。
+- 与 `package.json` 中锁定版本一致的 `cwtools-shared` 与 `cwtools-node`。开发安装可通过 `pnpm-workspace.yaml` 链接相邻 checkout；发布安装应先安装对应的 npm 版本。
 
 组合包不自带后端。`backend.serverPath` 留空时自动发现独立 CWTools 安装或开发构建；`backend.activeManifestPath` 留空时自动发现活跃宿主清单。`backend.gamePath` 留空时从本机 Steam 库自动发现安装目录；规则与缓存路径留空时先尝试已安装扩展，再尝试工作区的规则检出，最后用服务器默认值。
 
