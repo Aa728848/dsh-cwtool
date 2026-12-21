@@ -26,7 +26,7 @@ Nothing is filtered by a compiled tool list: a tool is hidden only when the shar
 
 ### Requirements
 
-- DSH `>=0.2.2-rc.1 <0.3.0`.
+- DSH `^0.3.0-rc.4`.
 - A matching external CWTools server built with capability protocol 1. Older servers are rejected with `backend_incompatible` instead of silently producing partial results.
 - Matching `cwtools-shared` and `cwtools-node` versions pinned in `package.json`. Development installations can link those checkouts via `pnpm-workspace.yaml`; published installations should install the matching registry versions before this bundle.
 
@@ -81,7 +81,7 @@ See `ARCHITECTURE.md` for data flow and `CONTRIBUTING.md` for verification.
 
 ### 环境要求
 
-- DSH `>=0.2.2-rc.1 <0.3.0`。
+- DSH `^0.3.0-rc.4`。
 - 带能力协议 1 的匹配外置 CWTools 服务端。旧服务端会返回 `backend_incompatible`，不会静默产生不完整的语义结果。
 - 与 `package.json` 中锁定版本一致的 `cwtools-shared` 与 `cwtools-node`。开发安装可通过 `pnpm-workspace.yaml` 链接相邻 checkout；发布安装应先安装对应的 npm 版本。
 

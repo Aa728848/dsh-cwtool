@@ -9,7 +9,7 @@ import { CwtoolsWorkbenchService, type CwtoolsWorkbenchRuntimeRef } from './host
 
 export { Config } from './config.ts'
 export const name = 'cwtools'
-export const inject = ['tools', 'systemPrompt', 'workingDirectory']
+export const inject = ['tools', 'systemPrompt', 'workingDirectory', 'agents']
 
 /** Register native CWTools tools and own every runtime resource in one effect.
  * A settings save commits volatile values into this running instance, so the

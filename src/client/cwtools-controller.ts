@@ -26,7 +26,7 @@ import {
   type SettingsFieldSpec, type SettingsFieldState, type SettingsFormActions,
   type SettingsFormPathOp, type SettingsFormScope, type SettingsFormScopeSnapshot,
   type SettingsFormShell,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { CwtoolsConfig } from '../contract/configTypes.ts'
 import {
   CWTOOLS_READ_GROUP_ORDER, CWTOOLS_READ_TOOL_NAMES, cwtoolsReadGroupFor,

@@ -28,7 +28,7 @@ import { CwtoolsRightWorkbench } from './CwtoolsRightWorkbench.tsx'
 import { workbenchEn, workbenchZh, type CwtoolsWorkbenchLocaleKey } from './workbenchLocales.ts'
 import { CWTOOLS_WORKBENCH_REMOTE } from './workbenchRemote.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** CWTools settings section copy. */
     'settings.cwtools': CwtoolsLocaleKey

@@ -23,6 +23,8 @@ DSH 需要直接使用 CWTools 的 Paradox 语义能力，但现有独立 Node �
 
 - 设置页按信息类型拆成四个页签（项目 / 后端 / 只读工具 / 写入与输出），用共享 \`SegmentedTabs\` 提供等宽页签与键盘切换；总开关固定在页签上方，因为它门禁所有其它控件。字体层级对齐既有产品页：标题 16/500、分区标题 13/600（去掉全大写微型标题）、行标签 13、说明 12 三级色；每一行只有一个控件，并且所有行都是同一种卡片：同样的描边、填充、圆角和 10px 间距；字段卡包装共享 `SettingsValueField` 并清掉它自带的相邻分隔线（`field + field` 的 border-top），避免同页出现两种分隔方式。共享 \`SettingsForm\` 的根节点不带间距，页面自建 14px 块间距包住总开关、页签与面板，避免控件彼此贴住。37 个只读工具改为分组卡片内的多列网格加组头计数徽标。诊断降噪在「只读工具」页内自成一卡：`diagnostics.ignoreCodes` / `ignoreFiles` 以逗号分隔文本编辑并写成字符串数组（`listField` 适配），`diagnostics.localisationFilter` 用共享 `SegmentedControl` 取 `off` / `problems` / `all`（`localisationFilterField` 只接受这三个值），三者随 `snapshotConfig()` 一路透传到 LSP 的 `errors.ignore` / `errors.ignorefiles` / `errors.localisationFilter`；原版错误仍固定为 `errors.vanilla = false`。
 
+- 2026-12-21 兼容基线改为 DSH `^0.3.0-rc.4`。0.3 移除 `ctx.tools.register(definition, { when })`，改为在 `ctx.tools` 中纳入 `AgentToolRegistry`，按 Agent 调用 `set` 决定可见工具。插件在加载时刷新已有 Agent，并在 Agent 创建、工作目录或预设变更、pre-step 以及 CWTools 调用结束后异步重算可见集合；每次重算保留配置门禁、只读项目识别与宿主能力检查，取消该 Agent 的旧检查，并阻止卸载后的迟到结果回写。客户端值与类型改用 DSH 的 `/client` 子路径，生产构建将这些说明符保留为外部模块，Vitest 将其精确别名到随包 TypeScript 源码以加载 CSS Modules；React 开发依赖同步到 19.3.1。
+
 ## Alternatives considered
 
 - 使用 DSH MCP 客户端：违反不采用 MCP 的产品约束，并保留不必要的协议层。
@@ -32,6 +34,14 @@ DSH 需要直接使用 CWTools 的 Paradox 语义能力，但现有独立 Node �
 - 默认开放本地化写入：违反首版默认只读的安全决策。
 - 用硬编码版本或只信程序集版本：普通开发构建会得到默认程序集版本，改为最近的 release/package.json 优先、程序集回退。
 - 用递归清理维持 staging：违反工作区安全规则，改为按名称合并拷贝与明确的单文件清理。
+
+- 继续使用已移除的 `when` 或把工具固定为全局注册：前者在 0.3 不存在，后者会让不支持的 Agent 看到无法调用的工具，均否决。
+- 把 DSH `/client` 的模块加载器产物打进本包或继续从包根读取原语值：前者无法提供命名导出，后者在 Node 只得到空的 Host `apply`，均否决。
+- 把 React 留在 18：测试会偏离 DSH 0.3 实际提供的 React 19 运行时，无法覆盖宿主真实渲染时序，否决。
+
+- 继续使用已移除的 `when` 或把工具固定为全局注册：前者在 0.3 不存在，后者会让不支持的 Agent 看到无法调用的工具，均否决。
+- 把 DSH `/client` 的模块加载器产物打进本包或继续从包根读取原语值：前者无法提供命名导出，后者在 Node 只得到空的 Host `apply`，均否决。
+- 把 React 留在 18：测试会偏离 DSH 0.3 实际提供的 React 19 运行时，无法覆盖宿主真实渲染时序，否决。
 
 ## Consequences
 

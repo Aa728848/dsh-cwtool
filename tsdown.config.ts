@@ -43,10 +43,10 @@ const clientExternal = new Set([
   '@deepseek-ai/dsh-api-remotes/client',
   '@deepseek-ai/dsh-client-locale/client',
   '@deepseek-ai/dsh-client-store',
-  '@deepseek-ai/dsh-client-ui-primitives',
+  '@deepseek-ai/dsh-client-ui-primitives/client',
   '@deepseek-ai/dsh-client-ui-renderer/client',
   '@deepseek-ai/dsh-client-ui-settings/client',
-  '@deepseek-ai/dsh-client-ui-slots',
+  '@deepseek-ai/dsh-client-ui-slots/client',
 ])
 const isHostExternal = (specifier: string): boolean => hostExternal.some(entry =>
   typeof entry === 'string' ? entry === specifier : entry.test(specifier),

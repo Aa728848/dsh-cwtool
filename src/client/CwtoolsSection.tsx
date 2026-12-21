@@ -15,8 +15,8 @@ import { useId, useState } from 'react'
 import {
   SegmentedControl, SegmentedTabs, SettingsForm, SettingsValueField, Switch, Tag,
   type SegmentedTab,
-} from '@deepseek-ai/dsh-client-ui-primitives'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import {
   CWTOOLS_READ_GROUP_ORDER, CWTOOLS_READ_TOOL_GROUPS,

@@ -1,5 +1,5 @@
 /** The CWTools section's navigation mark: a stylized C over the rule braces. */
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 
 /**
  * Render the CWTools navigation icon.

@@ -1,7 +1,9 @@
+import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { Context } from '@deepseek-ai/cordis'
 import { CWTOOLS_READ_TOOL_GROUPS, CWTOOLS_READ_TOOL_NAMES } from '../../src/contract/toolCatalog.ts'
-import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
+import type { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Config } from '../../src/config.ts'
 import { registerNativeCwtoolsTools } from '../../src/host/nativeTools.ts'
 import type { CwtoolsRuntimePool } from '../../src/host/runtime.ts'
@@ -27,45 +29,98 @@ function config(): Config {
   }
 }
 
-const definitions: ToolDefinition[] = []
-const register = vi.fn((definition: ToolDefinition) => {
-  definitions.push(definition)
-  return () => {}
+type Listener = (...args: unknown[]) => unknown
+const registries: AgentToolRegistry[] = []
+const mounted: Array<() => void> = []
+const listeners = new Map<string, Set<Listener>>()
+const includeDisposer = vi.fn()
+const include = vi.fn((registry: AgentToolRegistry) => {
+  registries.push(registry)
+  return includeDisposer
 })
-const ensure = vi.fn(async () => '/mod')
+const on = vi.fn((event: string, listener: Listener) => {
+  const set = listeners.get(event) ?? new Set<Listener>()
+  set.add(listener)
+  listeners.set(event, set)
+  return () => { set.delete(listener) }
+})
+const existingAgents: Agent[] = []
+const agentsById = new Map<string, Agent>()
+const ensure = vi.fn(async (_agent: Agent, _signal?: AbortSignal) => '/mod')
+const logger = { warn: vi.fn(), error: vi.fn() }
 const ctx = {
-  tools: { register },
+  tools: { include },
   workingDirectory: { ensure },
+  agents: {
+    list: () => [...existingAgents],
+    get: (id: string) => agentsById.get(id),
+  },
+  on,
+  logger,
 } as unknown as Context
 const execute = vi.fn(async () => ({ ok: true, status: 'ready', source: 'test', data: { value: 1 } }))
+const canExpose = vi.fn((_name: string) => true)
+const canExposeWithHost = vi.fn(async (_name: string, _workspaceRoot: string, _signal: AbortSignal) => true)
 const runtime = {
-  canExpose: vi.fn(() => true),
-  canExposeWithHost: vi.fn(async () => true),
+  canExpose,
+  canExposeWithHost,
   execute,
 } as unknown as CwtoolsRuntimePool
 
+function agent(id = 'session'): Agent {
+  return { id, session: { id } } as unknown as Agent
+}
+
+function mount(settings = config(), rt = runtime): () => void {
+  const remove = registerNativeCwtoolsTools(ctx, settings, rt)
+  mounted.push(remove)
+  return remove
+}
+
+async function emit(event: string, ...args: unknown[]): Promise<void> {
+  for (const listener of [...(listeners.get(event) ?? [])]) await listener(...args)
+}
+
 beforeEach(() => {
-  definitions.length = 0
+  registries.length = 0
+  existingAgents.length = 0
+  agentsById.clear()
+  listeners.clear()
   vi.clearAllMocks()
+  ensure.mockReset().mockResolvedValue('/mod')
+  execute.mockReset().mockResolvedValue({ ok: true, status: 'ready', source: 'test', data: { value: 1 } })
+  canExpose.mockReset().mockReturnValue(true)
+  canExposeWithHost.mockReset().mockResolvedValue(true)
+  logger.warn.mockReset()
+  logger.error.mockReset()
+  includeDisposer.mockReset()
 })
 
- describe('native CWTools registration', () => {
+afterEach(() => {
+  for (const remove of mounted.splice(0).reverse()) remove()
+})
+
+describe('native CWTools registration', () => {
   it('registers every shared read tool and no write until it is allowlisted', () => {
     const reads = [...CWTOOLS_READ_TOOL_NAMES]
     const settings = config()
-    const remove = registerNativeCwtoolsTools(ctx, settings, runtime)
-    expect(definitions.map(tool => tool.name).sort()).toEqual([...reads].sort())
+    const remove = mount(settings)
+    expect(registries).toHaveLength(1)
+    const names = registries[0]!.getAll().map(tool => tool.name)
+    expect([...names].sort()).toEqual([...reads].sort())
     // A shared read tool this package never named is registered too: the catalog
     // is the source of truth, not a compiled first-release list.
-    expect(definitions.map(tool => tool.name)).toContain('get_ide_context')
-    expect(definitions.map(tool => tool.name)).not.toContain('write_localisation')
+    expect(names).toContain('get_ide_context')
+    expect(names).not.toContain('write_localisation')
     remove()
+    expect(includeDisposer).toHaveBeenCalledTimes(1)
 
-    definitions.length = 0
     settings.writeTools.write_localisation = true
-    registerNativeCwtoolsTools(ctx, settings, runtime)
-    expect(definitions).toHaveLength(reads.length + 1)
-    expect(definitions.map(tool => tool.name)).toContain('write_localisation')
+    mount(settings)
+    expect(registries).toHaveLength(2)
+    const writes = registries[1]!.getAll().map(tool => tool.name)
+    expect(writes).toHaveLength(reads.length + 1)
+    expect(writes).toContain('write_localisation')
   })
 
   it('removes exactly the disabled group and individual tool', () => {
@@ -74,49 +129,92 @@ beforeEach(() => {
     const settings = config()
     settings.readGroups.shader = false
     settings.readTools.query_rules = false
-    registerNativeCwtoolsTools(ctx, settings, runtime)
-    const names = definitions.map(tool => tool.name)
+    mount(settings)
+    const names = registries[0]!.getAll().map(tool => tool.name)
     expect(names).not.toContain('query_rules')
     for (const name of shader) expect(names).not.toContain(name)
-    expect(definitions).toHaveLength(CWTOOLS_READ_TOOL_NAMES.length - shader.length - 1)
+    expect(names).toHaveLength(CWTOOLS_READ_TOOL_NAMES.length - shader.length - 1)
     expect(names).toContain('query_types')
   })
 
-  it('gates exposure through the runtime rather than registration', async () => {
-    const canExpose = vi.fn((name: string) => name !== 'open_in_visual_editor')
-    const gated = { canExpose, canExposeWithHost: canExpose, execute } as unknown as CwtoolsRuntimePool
-    const definitionsWithGate: ToolDefinition[] = []
-    const gatedCtx = {
-      tools: { register: (definition: ToolDefinition, options: { when: (input: { agent: unknown; signal: AbortSignal }) => Promise<boolean> }) => {
-        definitionsWithGate.push(definition)
-        options.when({ agent: { session: { id: 'session' } }, signal: new AbortController().signal })
-          .then((visible) => { if (!visible) definitionsWithGate.splice(definitionsWithGate.indexOf(definition), 1) })
-        return () => {}
-      } },
-      workingDirectory: { ensure },
-    } as unknown as Context
-    registerNativeCwtoolsTools(gatedCtx, config(), gated)
-    await vi.waitFor(() => { expect(canExpose).toHaveBeenCalledWith('query_types', '/mod', expect.any(AbortSignal)) })
-    expect(canExpose).toHaveBeenCalledWith('open_in_visual_editor', '/mod', expect.any(AbortSignal))
+  it('exposes tools per Agent through runtime capability checks', async () => {
+    const current = agent('session')
+    existingAgents.push(current)
+    agentsById.set('session', current)
+    canExposeWithHost.mockImplementation(async name => name !== 'open_in_visual_editor')
+    mount()
+    const registry = registries[0]!
+    await vi.waitFor(() => { expect(registry.get('query_types', current)).toBeDefined() })
+    expect(registry.get('open_in_visual_editor', current)).toBeUndefined()
+    expect(registry.get('open_in_visual_editor')).toBeDefined()
+    expect(canExposeWithHost).toHaveBeenCalledWith('query_types', '/mod', expect.any(AbortSignal))
+    expect(canExposeWithHost).toHaveBeenCalledWith('open_in_visual_editor', '/mod', expect.any(AbortSignal))
+  })
+
+  it('adds tools to an Agent created after registration', async () => {
+    mount()
+    const current = agent('new-session')
+    const registry = registries[0]!
+    expect(registry.get('query_types', current)).toBeUndefined()
+    await emit('agent/created', { agent: current })
+    expect(registry.get('query_types', current)).toBeDefined()
+  })
+
+  it('rechecks visibility after a workspace change', async () => {
+    const current = agent('session')
+    existingAgents.push(current)
+    agentsById.set('session', current)
+    let root = '/mod'
+    ensure.mockImplementation(async () => root)
+    let queryTypesAvailable = false
+    canExposeWithHost.mockImplementation(async name => name === 'query_types' ? queryTypesAvailable : true)
+    mount()
+    const registry = registries[0]!
+    await vi.waitFor(() => { expect(registry.get('query_rules', current)).toBeDefined() })
+    expect(registry.get('query_types', current)).toBeUndefined()
+
+    root = '/other-mod'
+    queryTypesAvailable = true
+    await emit('session/event', current.session, { type: 'workspace-root/change', data: { cwd: root } })
+    await vi.waitFor(() => { expect(registry.get('query_types', current)).toBeDefined() })
+    expect(ensure).toHaveBeenLastCalledWith(current, expect.any(AbortSignal))
+    expect(canExposeWithHost).toHaveBeenCalledWith('query_types', '/other-mod', expect.any(AbortSignal))
+  })
+
+  it('rechecks visibility after a CWTools execution settles', async () => {
+    const current = agent('session')
+    existingAgents.push(current)
+    agentsById.set('session', current)
+    let queryTypesAvailable = false
+    canExposeWithHost.mockImplementation(async name => name === 'query_types' ? queryTypesAvailable : true)
+    mount()
+    const registry = registries[0]!
+    await vi.waitFor(() => { expect(registry.get('query_rules', current)).toBeDefined() })
+    expect(registry.get('query_types', current)).toBeUndefined()
+
+    queryTypesAvailable = true
+    const definition = registry.get('query_types')!
+    await definition.execute({}, { agent: current, signal: new AbortController().signal } as ToolRunContext)
+    await vi.waitFor(() => { expect(registry.get('query_types', current)).toBeDefined() })
   })
 
   it('requires an Agent workspace before execution', async () => {
-    registerNativeCwtoolsTools(ctx, config(), runtime)
-    const definition = definitions.find(tool => tool.name === 'query_types')
+    mount()
+    const definition = registries[0]!.get('query_types')
     expect(definition).toBeDefined()
     await expect(definition!.execute({}, { signal: new AbortController().signal } as ToolRunContext)).rejects.toMatchObject({ code: 'workspace_required' })
     expect(execute).not.toHaveBeenCalled()
   })
 
   it('uses the Session cwd and returns the canonical result', async () => {
-    registerNativeCwtoolsTools(ctx, config(), runtime)
-    const definition = definitions.find(tool => tool.name === 'query_types')!
-    const agent = { session: { id: 'session' } }
+    mount()
+    const definition = registries[0]!.get('query_types')!
+    const current = agent('session')
     const result = await definition.execute({ typeName: 'ship_size' }, {
-      agent,
+      agent: current,
       signal: new AbortController().signal,
     } as ToolRunContext)
-    expect(ensure).toHaveBeenCalled()
+    expect(ensure).toHaveBeenCalledWith(current, expect.any(AbortSignal))
     expect(execute).toHaveBeenCalledWith('query_types', { typeName: 'ship_size' }, '/mod', expect.any(AbortSignal))
     expect(result).toMatchObject({ ok: true, status: 'ready', data: { value: 1 } })
   })

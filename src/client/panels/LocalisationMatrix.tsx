@@ -9,7 +9,7 @@
  * (this component never touches the filesystem or the host).
  */
 import { useMemo, useState } from 'react'
-import { Tag } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { panelsText, type PanelsLocale } from './panelsLocales.ts'
 import css from './Panels.module.css'
 

@@ -7,7 +7,7 @@
  * (data or object URLs); the component only renders them, it never reads files.
  */
 import { useMemo } from 'react'
-import { Tag } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Tag } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { panelsText, type PanelsLocale } from './panelsLocales.ts'
 import css from './Panels.module.css'
 

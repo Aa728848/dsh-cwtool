@@ -9,7 +9,7 @@
  * mock in tests.
  */
 import { useMemo, useState } from 'react'
-import { SegmentedTabs, Tag, type SegmentedTab } from '@deepseek-ai/dsh-client-ui-primitives'
+import { SegmentedTabs, Tag, type SegmentedTab } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SharedToolResult } from 'cwtools-shared'
 import { panelsText, type PanelsLocale } from './panelsLocales.ts'
 import css from './Panels.module.css'
