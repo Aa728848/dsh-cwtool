@@ -134,7 +134,7 @@ describe('native CWTools registration', () => {
     expect(names).not.toContain('query_rules')
     for (const name of shader) expect(names).not.toContain(name)
     expect(names).toHaveLength(CWTOOLS_READ_TOOL_NAMES.length - shader.length - 1)
-    expect(names).toContain('query_types')
+    expect(names).toContain('query_game_definitions')
   })
 
   it('exposes tools per Agent through runtime capability checks', async () => {
@@ -144,10 +144,10 @@ describe('native CWTools registration', () => {
     canExposeWithHost.mockImplementation(async name => name !== 'open_in_visual_editor')
     mount()
     const registry = registries[0]!
-    await vi.waitFor(() => { expect(registry.get('query_types', current)).toBeDefined() })
+    await vi.waitFor(() => { expect(registry.get('query_game_definitions', current)).toBeDefined() })
     expect(registry.get('open_in_visual_editor', current)).toBeUndefined()
     expect(registry.get('open_in_visual_editor')).toBeDefined()
-    expect(canExposeWithHost).toHaveBeenCalledWith('query_types', '/mod', expect.any(AbortSignal))
+    expect(canExposeWithHost).toHaveBeenCalledWith('query_game_definitions', '/mod', expect.any(AbortSignal))
     expect(canExposeWithHost).toHaveBeenCalledWith('open_in_visual_editor', '/mod', expect.any(AbortSignal))
   })
 
@@ -155,9 +155,9 @@ describe('native CWTools registration', () => {
     mount()
     const current = agent('new-session')
     const registry = registries[0]!
-    expect(registry.get('query_types', current)).toBeUndefined()
+    expect(registry.get('query_game_definitions', current)).toBeUndefined()
     await emit('agent/created', { agent: current })
-    expect(registry.get('query_types', current)).toBeDefined()
+    expect(registry.get('query_game_definitions', current)).toBeDefined()
   })
 
   it('rechecks visibility after a workspace change', async () => {
@@ -167,18 +167,18 @@ describe('native CWTools registration', () => {
     let root = '/mod'
     ensure.mockImplementation(async () => root)
     let queryTypesAvailable = false
-    canExposeWithHost.mockImplementation(async name => name === 'query_types' ? queryTypesAvailable : true)
+    canExposeWithHost.mockImplementation(async name => name === 'query_game_definitions' ? queryTypesAvailable : true)
     mount()
     const registry = registries[0]!
     await vi.waitFor(() => { expect(registry.get('query_rules', current)).toBeDefined() })
-    expect(registry.get('query_types', current)).toBeUndefined()
+    expect(registry.get('query_game_definitions', current)).toBeUndefined()
 
     root = '/other-mod'
     queryTypesAvailable = true
     await emit('session/event', current.session, { type: 'workspace-root/change', data: { cwd: root } })
-    await vi.waitFor(() => { expect(registry.get('query_types', current)).toBeDefined() })
+    await vi.waitFor(() => { expect(registry.get('query_game_definitions', current)).toBeDefined() })
     expect(ensure).toHaveBeenLastCalledWith(current, expect.any(AbortSignal))
-    expect(canExposeWithHost).toHaveBeenCalledWith('query_types', '/other-mod', expect.any(AbortSignal))
+    expect(canExposeWithHost).toHaveBeenCalledWith('query_game_definitions', '/other-mod', expect.any(AbortSignal))
   })
 
   it('rechecks visibility after a CWTools execution settles', async () => {
@@ -186,21 +186,21 @@ describe('native CWTools registration', () => {
     existingAgents.push(current)
     agentsById.set('session', current)
     let queryTypesAvailable = false
-    canExposeWithHost.mockImplementation(async name => name === 'query_types' ? queryTypesAvailable : true)
+    canExposeWithHost.mockImplementation(async name => name === 'query_game_definitions' ? queryTypesAvailable : true)
     mount()
     const registry = registries[0]!
     await vi.waitFor(() => { expect(registry.get('query_rules', current)).toBeDefined() })
-    expect(registry.get('query_types', current)).toBeUndefined()
+    expect(registry.get('query_game_definitions', current)).toBeUndefined()
 
     queryTypesAvailable = true
-    const definition = registry.get('query_types')!
+    const definition = registry.get('query_game_definitions')!
     await definition.execute({}, { agent: current, signal: new AbortController().signal } as ToolRunContext)
-    await vi.waitFor(() => { expect(registry.get('query_types', current)).toBeDefined() })
+    await vi.waitFor(() => { expect(registry.get('query_game_definitions', current)).toBeDefined() })
   })
 
   it('requires an Agent workspace before execution', async () => {
     mount()
-    const definition = registries[0]!.get('query_types')
+    const definition = registries[0]!.get('query_game_definitions')
     expect(definition).toBeDefined()
     await expect(definition!.execute({}, { signal: new AbortController().signal } as ToolRunContext)).rejects.toMatchObject({ code: 'workspace_required' })
     expect(execute).not.toHaveBeenCalled()
@@ -208,14 +208,14 @@ describe('native CWTools registration', () => {
 
   it('uses the Session cwd and returns the canonical result', async () => {
     mount()
-    const definition = registries[0]!.get('query_types')!
+    const definition = registries[0]!.get('query_game_definitions')!
     const current = agent('session')
-    const result = await definition.execute({ typeName: 'ship_size' }, {
+    const result = await definition.execute({ kind: 'type', typeName: 'ship_size' }, {
       agent: current,
       signal: new AbortController().signal,
     } as ToolRunContext)
     expect(ensure).toHaveBeenCalledWith(current, expect.any(AbortSignal))
-    expect(execute).toHaveBeenCalledWith('query_types', { typeName: 'ship_size' }, '/mod', expect.any(AbortSignal))
+    expect(execute).toHaveBeenCalledWith('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', expect.any(AbortSignal))
     expect(result).toMatchObject({ ok: true, status: 'ready', data: { value: 1 } })
   })
 })

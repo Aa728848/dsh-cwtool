@@ -61,17 +61,18 @@ describe('CWTools catalog', () => {
     expect(CWTOOLS_WRITE_TOOL_NAMES).toContain('write_localisation')
     // A registry "none" effect is not a read/answer guarantee: derive reads from
     // the catalog, never from the effect alone.
-    expect(isCwtoolsReadToolName('analyze_diagnostic_error')).toBe(true)
+    expect(isCwtoolsReadToolName('query_game_definitions')).toBe(true)
+    expect(isCwtoolsReadToolName('analyze_diagnostic_error')).toBe(false)
   })
 
   it('keeps the diagnostic and shader tools in their own groups', () => {
-    expect(CWTOOLS_READ_TOOL_GROUPS.diagnostics).toEqual(['get_diagnostics', 'analyze_diagnostic_error'])
+    expect(CWTOOLS_READ_TOOL_GROUPS.diagnostics).toEqual(['get_diagnostics'])
     expect(CWTOOLS_READ_TOOL_GROUPS.shader).toHaveLength(7)
   })
 
   it('records the game model a game-only tool requires', () => {
     expect(cwtoolsGameModelFor('query_targeting_weight')).toBe('stellaris')
-    expect(cwtoolsGameModelFor('query_types')).toBeUndefined()
+    expect(cwtoolsGameModelFor('query_game_definitions')).toBeUndefined()
     // Every name the table mentions is a real shared tool.
     for (const name of ['query_targeting_weight']) expect(isMcpToolName(name)).toBe(true)
   })

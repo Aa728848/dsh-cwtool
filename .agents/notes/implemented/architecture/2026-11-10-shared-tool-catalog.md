@@ -12,7 +12,7 @@ Status: implemented
 
 **工具集合只有一个来源：共享目录。** `toolCatalog.ts` 改为在加载时调用 `listMcpToolSchemas({ includeWrites: true })` 与 `getMcpToolRegistryMetadata`，产出一份投影 `CWTOOLS_CATALOG`。读写划分取二者的并集（`isMcpWriteToolName` 或 registry `isWrite`），因为 0.3.0 中 `convert_image_to_dds`、`convert_audio` 只在名字表里标记为写。
 
-**分组是显示语义，不是准入清单。** 分组由 registry `effect` 推导，加一张显式的 `GROUP_OVERRIDES` 表把 `get_diagnostics`/`analyze_diagnostic_error` 归入 diagnostics、七个 shader 工具归入 shader、`query_localisation_index` 归入 localisation、两个 IDE 桥接工具归入新的 `ide` 组。registry 的 `effect` 不足以表达用途（`analyze_diagnostic_error` 的 effect 是 `none`），所以「未知工具落到 semantic 组」这一兜底保证上游新增工具一定出现在设置页，而不是被丢掉。
+ **分组是显示语义，不是准入清单。** 分组由 registry `effect` 推导，加一张显式的 `GROUP_OVERRIDES` 表把 `get_diagnostics` 归入 diagnostics、七个 shader 工具归入 shader、`query_localisation_index` 归入 localisation、两个 IDE 桥接工具归入新的 `ide` 组。registry 的 `effect` 不足以表达所有工具用途，所以「未知工具落到 semantic 组」这一兜底保证上游新增工具一定出现在设置页，而不是被丢掉。
 
 **准入不再按名字，而按能力。** `nativeTools` 注册目录里的每一个工具；是否可见、可调用由 `runtime.exposureReason` 决定：总开关 → 分组/单工具授权 → 写允许清单 → 项目检测 → `isMcpToolAvailable(..., { cwtOnly })` → `cwtoolsGameModelFor(name)`。IDE 组再经异步 `canExposeWithHost` 建立实际宿主并检查 `HostServices.capabilities`；活跃后端通过 NativeBridgeIdeHost 注入三个显式白名单操作，Standalone 不披露 IDE 工具。未发布的名字返回「not published by the active cwtools-shared catalog」，这是目录事实而不是编译期白名单。
 
@@ -25,7 +25,7 @@ Status: implemented
 ## Alternatives considered
 
 - **保留名单，只是把新工具追加进去。** 解决一次，不是解决一类问题：下一次上游扩张仍要改多处，且容易漏改某一处，导致模型看得到工具、运行时却拒绝。
-- **完全信任 registry `effect` 推导分组。** `analyze_diagnostic_error` 的 effect 是 `none`，会被分进 project 组；`query_shader_*` 的 effect 是通用的 `workspace_read`，会全部挤进 semantic 组，用户便无法按「关掉整个着色器组」来收缩表面。因此保留一张小而显式的归组表。
+ - **完全信任 registry `effect` 推导分组。** `query_shader_*` 的 effect 是通用的 `workspace_read`，会全部挤进 semantic 组，用户便无法按「关掉整个着色器组」来收缩表面。因此保留一张小而显式的归组表。
 - **用 `effect !== 'workspace_read'` 判定只读。** `none` 只说明没有副作用声明，不保证能作为工具应答；写集合必须来自写名单与 registry 的显式写标记。
 - **直接深层导入 `cwtools-shared/dist/tools/mcpSchema.js` 与 `names.js`。** 能不等上游发版就解阻，但把下游绑在上游内部目录布局上；`cwtools-shared@0.5.0` 增加 `exports` 后这类路径已不可导入。
 - **在 Client 构建中给 Node 内置模块加 no-op 垫片或把 Host 模块标为 external。** 垫片只掩盖症状并保留约 400 KB 无用代码；external 会让 DSH 加载器去解析一个它没有的包，同样失败。

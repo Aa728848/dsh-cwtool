@@ -44,7 +44,7 @@ describe('CWTools configuration', () => {
 
   it('grants shared read tools by group and refuses every write by default', () => {
     const config = snapshotConfig(Config({}))
-    expect(isReadToolEnabled(config, 'query_types')).toBe(true)
+    expect(isReadToolEnabled(config, 'query_game_definitions')).toBe(true)
     expect(isReadToolEnabled(config, 'get_ide_context')).toBe(true)
     expect(isReadToolEnabled(config, 'write_localisation')).toBe(false)
     // A name the catalog does not publish is never granted, even when stored as true.
@@ -57,7 +57,7 @@ describe('CWTools configuration', () => {
       readTools: { query_rules: false, get_ide_context: true },
       writeTools: { write_localisation: true, deploy_mod_asset: false },
     }))
-    expect(isReadToolEnabled(overrides, 'query_types')).toBe(false)
+    expect(isReadToolEnabled(overrides, 'query_game_definitions')).toBe(false)
     expect(isReadToolEnabled(overrides, 'get_ide_context')).toBe(true)
     expect(isWriteToolEnabled(overrides, 'write_localisation')).toBe(true)
     expect(allowedWriteTools(overrides)).toEqual(['write_localisation'])

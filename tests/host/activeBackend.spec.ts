@@ -54,7 +54,7 @@ beforeEach(() => {
 describe('active-first runtime', () => {
   it('does not read a manifest when active preference is disabled', async () => {
     const pool = new CwtoolsRuntimePool(config(false))
-    await pool.execute('query_types', {}, '/mod', new AbortController().signal)
+    await pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)
     expect(mocks.discover).not.toHaveBeenCalled()
     expect(mocks.createHost).toHaveBeenCalledTimes(1)
     expect(mocks.createHost.mock.calls[0]?.[0]).not.toHaveProperty('lspHost')
@@ -66,7 +66,7 @@ describe('active-first runtime', () => {
     mocks.createActive.mockReturnValue(activeHost)
     mocks.discover.mockResolvedValue({ kind: 'available', manifest: { token: 'secret' }, readyAtMs: 123 })
     const pool = new CwtoolsRuntimePool(config(true))
-    await pool.execute('query_types', {}, '/mod', new AbortController().signal)
+    await pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)
     expect(mocks.createActive).toHaveBeenCalledWith({ token: 'secret' }, 123)
     expect(mocks.createHost.mock.calls[0]?.[0]).toMatchObject({ lspHost: activeHost, readyAtMs: 123 })
     pool.dispose()
@@ -74,7 +74,7 @@ describe('active-first runtime', () => {
 
   it('falls back to a process host only when discovery is unavailable', async () => {
     const pool = new CwtoolsRuntimePool(config(true))
-    await pool.execute('query_types', {}, '/mod', new AbortController().signal)
+    await pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)
     expect(mocks.createHost.mock.calls[0]?.[0]).not.toHaveProperty('lspHost')
     pool.dispose()
   })
@@ -82,7 +82,7 @@ describe('active-first runtime', () => {
   it('rejects an incompatible active host without creating a second host', async () => {
     mocks.discover.mockResolvedValue({ kind: 'incompatible', reason: 'legacy backend' })
     const pool = new CwtoolsRuntimePool(config(true))
-    await expect(pool.execute('query_types', {}, '/mod', new AbortController().signal)).rejects.toMatchObject({ code: 'backend_incompatible' })
+    await expect(pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)).rejects.toMatchObject({ code: 'backend_incompatible' })
     expect(mocks.createHost).not.toHaveBeenCalled()
     pool.dispose()
   })
@@ -92,7 +92,7 @@ describe('active-first runtime', () => {
     aborted.name = 'AbortError';
     mocks.discover.mockRejectedValue(aborted);
     const pool = new CwtoolsRuntimePool(config(true));
-    await expect(pool.execute('query_types', {}, '/mod', new AbortController().signal)).rejects.toBe(aborted);
+    await expect(pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)).rejects.toBe(aborted);
     expect(mocks.createHost).not.toHaveBeenCalled();
     pool.dispose();
   });
@@ -101,8 +101,8 @@ describe('active-first runtime', () => {
     let release!: (value: unknown) => void
     mocks.discover.mockImplementation(() => new Promise(resolve => { release = resolve }))
     const pool = new CwtoolsRuntimePool(config(true))
-    const first = pool.execute('query_types', {}, '/mod', new AbortController().signal)
-    const second = pool.execute('query_types', {}, '/mod', new AbortController().signal)
+    const first = pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)
+    const second = pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)
     release({ kind: 'unavailable', reason: 'missing' })
     await Promise.all([first, second])
     expect(mocks.createHost).toHaveBeenCalledTimes(1)
@@ -121,7 +121,7 @@ describe('active-first runtime', () => {
       })
       .mockResolvedValueOnce({ ok: true, status: 'ready', source: 'cwtools-mcp' })
     const pool = new CwtoolsRuntimePool(config(true))
-    const result = await pool.execute('query_types', {}, '/mod', new AbortController().signal)
+    const result = await pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)
     expect(result).toMatchObject({ ok: true, status: 'ready' })
     expect(mocks.discover).toHaveBeenCalledTimes(2)
     expect(mocks.createHost).toHaveBeenCalledTimes(2)
@@ -138,7 +138,7 @@ describe('active-first runtime', () => {
       error: { code: 'lsp_unavailable', message: 'no server' },
     })
     const pool = new CwtoolsRuntimePool(config(true))
-    const result = await pool.execute('query_types', {}, '/mod', new AbortController().signal)
+    const result = await pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)
     expect(result).toMatchObject({ ok: false })
     expect(mocks.createHost).toHaveBeenCalledTimes(1)
     pool.dispose()

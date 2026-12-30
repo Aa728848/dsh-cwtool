@@ -80,7 +80,7 @@ describe('CwtoolsSettingsController tool grants', () => {
     const current = state()
     expect(current.tools.get_diagnostics).toBe(false)
     expect(current.groups.diagnostics).toBe(true)
-    expect(current.tools.analyze_diagnostic_error).toBe(true)
+    expect(current.tools.query_game_definitions).toBe(true)
     expect(current.dirty).toBe(true)
   })
 })

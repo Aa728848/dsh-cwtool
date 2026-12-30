@@ -36,7 +36,6 @@ export const CWTOOLS_READ_GROUP_ORDER: readonly CwtoolsReadGroup[] = CWTOOLS_REA
 const GROUP_OVERRIDES: Readonly<Record<string, CwtoolsReadGroup>> = {
   query_localisation_index: 'localisation',
   get_diagnostics: 'diagnostics',
-  analyze_diagnostic_error: 'diagnostics',
   get_ide_context: 'ide',
   open_in_visual_editor: 'ide',
   query_shader_symbol: 'shader',

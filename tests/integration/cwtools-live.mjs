@@ -40,7 +40,7 @@ try {
   assert.equal(rules.ok, true)
   report.queryRules = { status: rules.status, hasData: rules.data !== undefined }
 
-  const types = await execute(semantic, 'query_types', { typeName: 'ship_size', limit: 2 })
+  const types = await execute(semantic, 'query_game_definitions', { kind: 'type', typeName: 'ship_size', limit: 2 })
   assert.equal(types.ok, true)
   report.queryTypes = { status: types.status, readiness: types.readiness ?? null, dataKind: Array.isArray(types.data) ? 'array' : typeof types.data }
 

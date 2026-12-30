@@ -50,7 +50,7 @@ beforeEach(() => {
  describe('CwtoolsRuntimePool', () => {
   it('applies default read-only, group, per-tool and Stellaris gates without spawning', () => {
     const pool = new CwtoolsRuntimePool(config())
-    expect(pool.canExpose('query_types', '/mod')).toBe(true)
+    expect(pool.canExpose('query_game_definitions', '/mod')).toBe(true)
     expect(pool.canExpose('write_localisation', '/mod')).toBe(false)
     expect(pool.canExpose('query_targeting_weight', '/mod')).toBe(true)
     expect(mocks.createHost).not.toHaveBeenCalled()
@@ -58,7 +58,7 @@ beforeEach(() => {
     const disabled = config()
     disabled.readGroups.semantic = false
     disabled.readTools.query_rules = false
-    expect(new CwtoolsRuntimePool(disabled).canExpose('query_types', '/mod')).toBe(false)
+    expect(new CwtoolsRuntimePool(disabled).canExpose('query_game_definitions', '/mod')).toBe(false)
     expect(new CwtoolsRuntimePool(disabled).canExpose('query_rules', '/mod')).toBe(false)
   })
 
@@ -72,7 +72,7 @@ beforeEach(() => {
     const pool = new CwtoolsRuntimePool(config())
     expect(pool.canExpose('get_ide_context', '/mod')).toBe(true)
     expect(pool.canExpose('open_in_visual_editor', '/mod')).toBe(true)
-    expect(pool.exposureReason('query_types', '/mod')).toBeUndefined()
+    expect(pool.exposureReason('query_game_definitions', '/mod')).toBeUndefined()
     const ide = config()
     ide.readGroups.ide = false
     expect(new CwtoolsRuntimePool(ide).canExpose('get_ide_context', '/mod')).toBe(false)
@@ -84,7 +84,7 @@ beforeEach(() => {
     expect(pool.exposureReason('write_localisation', '/mod')).toContain('allowlist')
     const off = config()
     off.enabled = false
-    expect(new CwtoolsRuntimePool(off).exposureReason('query_types', '/mod')).toContain('disabled')
+    expect(new CwtoolsRuntimePool(off).exposureReason('query_game_definitions', '/mod')).toContain('disabled')
   })
 
   it('refuses a name the shared catalog does not publish', () => {
@@ -96,7 +96,7 @@ beforeEach(() => {
     mocks.detect.mockReturnValue({ supported: true, reason: 'fixture', matchedAt: '/mod', kind: 'mod', gameId: 'hoi4' })
     const pool = new CwtoolsRuntimePool(config())
     expect(pool.canExpose('query_targeting_weight', '/mod')).toBe(false)
-    expect(pool.canExpose('query_types', '/mod')).toBe(true)
+    expect(pool.canExpose('query_game_definitions', '/mod')).toBe(true)
   })
 
   it('serializes non-parallel calls per workspace and normalizes the source', async () => {
@@ -154,10 +154,10 @@ beforeEach(() => {
     const settings = config()
     settings.backend.maxWorkspaceRuntimes = 1
     const pool = new CwtoolsRuntimePool(settings)
-    const first = pool.execute('query_types', {}, '/mod', new AbortController().signal)
+    const first = pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)
     await vi.waitFor(() => { expect(mocks.call).toHaveBeenCalled() })
     mocks.detect.mockReturnValue({ supported: true, reason: 'other', matchedAt: '/other', kind: 'mod', gameId: 'stellaris' })
-    await expect(pool.execute('query_types', {}, '/other', new AbortController().signal)).rejects.toMatchObject({ code: 'workspace_capacity' })
+    await expect(pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/other', new AbortController().signal)).rejects.toMatchObject({ code: 'workspace_capacity' })
     release({ ok: true, status: 'ready', source: 'cwtools-mcp' })
     await first
     pool.dispose()
@@ -167,12 +167,12 @@ beforeEach(() => {
     mocks.call.mockImplementation(() => new Promise(() => {}))
     const pool = new CwtoolsRuntimePool(config())
     const controller = new AbortController()
-    const call = pool.execute('query_types', {}, '/mod', controller.signal)
+    const call = pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', controller.signal)
     const expectation = expect(call).rejects.toThrow()
     pool.dispose()
     pool.dispose()
     await expectation
     expect(mocks.dispose).toHaveBeenCalledTimes(1)
-    await expect(pool.execute('query_types', {}, '/mod', new AbortController().signal)).rejects.toMatchObject({ code: 'runtime_disposed' })
+    await expect(pool.execute('query_game_definitions', { kind: 'type', typeName: 'ship_size' }, '/mod', new AbortController().signal)).rejects.toMatchObject({ code: 'runtime_disposed' })
   })
 })
