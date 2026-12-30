@@ -55,7 +55,7 @@ describe('CWTools configuration', () => {
     const overrides = snapshotConfig(Config({
       readGroups: { semantic: false },
       readTools: { query_rules: false, get_ide_context: true },
-      writeTools: { write_localisation: true, deploy_mod_asset: false },
+      writeTools: { write_localisation: true, gui_draft: false },
     }))
     expect(isReadToolEnabled(overrides, 'query_game_definitions')).toBe(false)
     expect(isReadToolEnabled(overrides, 'get_ide_context')).toBe(true)

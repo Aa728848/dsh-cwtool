@@ -79,8 +79,8 @@ beforeEach(() => {
   })
 
   it('refuses a write the allowlist does not name and accepts one it does', () => {
-    const pool = new CwtoolsRuntimePool(config({ writeTools: { deploy_mod_asset: true } }))
-    expect(pool.exposureReason('deploy_mod_asset', '/mod')).toBeUndefined()
+    const pool = new CwtoolsRuntimePool(config({ writeTools: { gui_draft: true } }))
+    expect(pool.exposureReason('gui_draft', '/mod')).toBeUndefined()
     expect(pool.exposureReason('write_localisation', '/mod')).toContain('allowlist')
     const off = config()
     off.enabled = false
@@ -139,11 +139,11 @@ beforeEach(() => {
   })
 
   it('forwards every allowed write tool to the backend', async () => {
-    const pool = new CwtoolsRuntimePool(config({ writeTools: { write_localisation: true, deploy_mod_asset: true } }))
+    const pool = new CwtoolsRuntimePool(config({ writeTools: { write_localisation: true, gui_draft: true } }))
     await pool.execute('write_localisation', {}, '/mod', new AbortController().signal)
     expect(mocks.createHost).toHaveBeenCalledWith(expect.objectContaining({
       enableWrites: true,
-      allowedTools: ['write_localisation', 'deploy_mod_asset'],
+      allowedTools: ['write_localisation', 'gui_draft'],
     }))
     pool.dispose()
   })
