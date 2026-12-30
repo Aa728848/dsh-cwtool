@@ -154,7 +154,7 @@ describe('CwtoolsWorkbenchService', () => {
     await service.write(sessionId, 'ship_design_draft', { action: 'begin', filePath: 'common/global_ship_designs/a.txt' }, new AbortController().signal)
     await service.write(sessionId, 'static_galaxy_draft', { action: 'begin', filePath: 'map/setup_scenarios/a.txt' }, new AbortController().signal)
     expect(execute.mock.calls.slice(-2).map(call => call[0])).toEqual(['ship_design_draft', 'static_galaxy_draft'])
-    await expect(service.write(sessionId, 'typed_pdx_write', {}, new AbortController().signal)).rejects.toMatchObject({ code: 'cwtools-workbench/read-only' })
+    await expect(service.write(sessionId, 'initialize_project', {}, new AbortController().signal)).rejects.toMatchObject({ code: 'cwtools-workbench/read-only' })
   })
 
   it('rejects writes through the read-only execute facade', async () => {

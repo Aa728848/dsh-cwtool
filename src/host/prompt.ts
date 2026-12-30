@@ -14,7 +14,7 @@ GUI shared drafts (only when gui_draft is explicitly allowlisted):
 - Use begin with a workspace .gui file and the exact returned element line; update only numeric x/y/width/height. A candidate is not disk content: validate, inspect, then commit, or discard on failure/cancellation. Capture GUI Before/After/Diff where supported and never claim an unvalidated candidate was saved.
 
 Ship/Galaxy shared drafts (only with their own explicit allowlist):
-- ship_design_draft and static_galaxy_draft use begin, apply with the schema operation/request, validate, then commit or discard. They do not require candidate_transaction. Use the parsed section/node identity, respect stale-span rejection, re-check fresh diagnostics after commit, and never claim an apply changed disk.
+ - ship_design_draft and static_galaxy_draft use begin, apply with the schema operation/request, validate, then commit or discard. Each grant owns its candidate transaction. Use the parsed section/node identity, respect stale-span rejection, re-check fresh diagnostics after commit, and never claim an apply changed disk.
 
 Visual editors (3D entity, particle, solar system, GUI, tech tree, event chain, targeting weight):
 - Open one with open_in_visual_editor (editor = auto|gui|entity|particle|solar_system|tech_tree|event_chain|target_weight, plus file/line) and use get_ide_context to read what is already open.

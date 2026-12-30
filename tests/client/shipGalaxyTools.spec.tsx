@@ -37,7 +37,7 @@ describe('ShipGalaxyTools candidate transactions', () => {
     fireEvent.change(screen.getByLabelText('Galaxy Y'), { target: { value: '-4' } })
     fireEvent.click(screen.getByRole('button', { name: 'Move system' }))
     await waitFor(() => expect(onWrite).toHaveBeenCalledWith('static_galaxy_draft', expect.objectContaining({ action: 'apply', transactionId: 'tx-galaxy' })))
-    expect(onWrite.mock.calls.map(call => call[0])).not.toContain('candidate_transaction')
+    expect(onWrite.mock.calls.every(call => ['ship_design_draft', 'static_galaxy_draft'].includes(call[0] as string))).toBe(true)
     const galaxyApply = onWrite.mock.calls.find(call => call[0] === 'static_galaxy_draft' && (call[1] as { action?: string }).action === 'apply')?.[1] as Record<string, unknown>
     expect(galaxyApply.request).toEqual({ kind: 'move', moves: [{ nodeKey: 'node-a', x: 12, y: -4 }] })
     expect(onShipDesign).toHaveBeenCalled()

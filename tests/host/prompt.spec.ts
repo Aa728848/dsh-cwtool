@@ -88,7 +88,7 @@ describe('visual-editors-and-particles guide', () => {
   })
 
   it('covers independent Ship and Galaxy candidate grants', () => {
-    for (const token of ['ship_design_draft', 'static_galaxy_draft', 'do not require candidate_transaction', 'never claim an apply changed disk']) expect(prompt).toContain(token)
+    for (const token of ['ship_design_draft', 'static_galaxy_draft', 'Each grant owns its candidate transaction', 'never claim an apply changed disk']) expect(prompt).toContain(token)
   })
 
   it('points at the CWT rule paths and vanilla relative paths', () => {
